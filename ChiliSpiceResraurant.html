@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Chili Spice Restaurant — Order Online</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --warm-orange:#f57c00;
+    --beige:#fbf3ea;
+    --olive:#6b8a3e;
+    --muted:#6d6d6d;
+    --card:#ffffff;
+    --shadow:0 10px 30px rgba(11,11,11,0.06);
+    --max-width:1100px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Poppins",sans-serif;
+    background:linear-gradient(180deg,var(--beige),#fff);
+    color:#222;
+  }
+  .container{max-width:var(--max-width);margin:18px auto;padding:14px}
+  header.app-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 18px;border-radius:12px;
+    background:linear-gradient(90deg,var(--warm-orange),#ff8a2a);
+    color:#fff;box-shadow:var(--shadow);
+  }
+  .resto-name{font-size:22px;font-weight:700}
+  .resto-tag{font-size:13px;opacity:0.9}
+  .table-box label{font-size:12px;display:block;margin-bottom:4px}
+  .table-box select{padding:8px;border-radius:8px;font-weight:600}
+
+  main.layout{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+  @media(max-width:940px){main.layout{grid-template-columns:1fr}}
+
+  .section{margin-bottom:28px}
+  .section h2{margin:0 0 12px;color:var(--olive);font-size:18px}
+  .subheading{font-weight:700;color:#444;margin:10px 0}
+  .items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+
+  .menu-item{
+    background:var(--card);padding:12px;border-radius:12px;
+    display:flex;justify-content:space-between;align-items:center;
+    box-shadow:0 6px 18px rgba(0,0,0,0.05)
+  }
+  .item-name{font-weight:700}
+  .item-price{font-size:13px;color:var(--muted);margin-top:4px}
+  .add-btn{background:var(--warm-orange);color:#fff;border:0;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+
+  .cart{
+    background:var(--card);padding:14px;border-radius:12px;box-shadow:var(--shadow);
+    height:calc(100vh - 80px);overflow:auto;position:sticky;top:20px;
+  }
+  @media(max-width:940px){.cart{position:fixed;left:8px;right:8px;bottom:10px;max-height:65vh;display:none}}
+  .cart.open{display:block}
+  .cart h3{margin:0 0 8px}
+  .cart-items{display:flex;flex-direction:column;gap:10px}
+  .cart-row{
+    display:flex;align-items:center;justify-content:space-between;
+    background:#fff7f0;border-radius:10px;padding:10px;gap:12px;
+  }
+  .cart-row .left{
+    flex:1 1 auto;min-width:140px;
+    overflow-wrap:break-word;
+  }
+  .cart-row .name{font-weight:700;white-space:normal;word-break:break-word}
+  .cart-row .meta{font-size:13px;color:var(--muted);margin-top:4px}
+  .controls{display:flex;align-items:center;gap:6px}
+  .btn-qty{background:var(--olive);color:white;border:0;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+  .qty-display{min-width:30px;text-align:center;font-weight:700}
+  .remove-btn{background:transparent;border:0;color:red;font-size:20px;cursor:pointer}
+  .total-row{display:flex;justify-content:space-between;font-weight:800;margin-top:10px}
+  .place-btn{width:100%;background:var(--olive);color:white;padding:12px;border-radius:8px;border:0;font-weight:800;cursor:pointer;margin-top:10px}
+
+  .float-cart{display:none;position:fixed;right:18px;bottom:18px;background:var(--warm-orange);color:white;padding:12px 16px;border-radius:999px;box-shadow:var(--shadow);cursor:pointer}
+  .float-cart .count{background:rgba(255,255,255,0.2);padding:6px 8px;border-radius:999px;font-weight:700}
+  @media(max-width:940px){.float-cart{display:flex;align-items:center;gap:6px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="app-header">
+    <div>
+      <div class="resto-name">🌶️ Chili Spice Restaurant</div>
+      <div class="resto-tag">Fresh • Spicy • Flavorful</div>
+    </div>
+    <div class="table-box">
+      <label for="tableSelect">Table</label>
+      <select id="tableSelect">
+        <option value="">Choose 1–8</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option>
+        <option>5</option><option>6</option><option>7</option><option>8</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Menu -->
+    <section class="menu">
+      <div class="section"><h2>🥗 Starters / Appetizers</h2>
+        <div class="subheading">Veg Starters</div><div class="items-grid" id="starters-veg"></div>
+        <div class="subheading">Non-Veg Starters</div><div class="items-grid" id="starters-nv"></div>
+      </div>
+      <div class="section"><h2>🍜 Soups & Salads</h2><div class="items-grid" id="soups-salads"></div></div>
+      <div class="section"><h2>🍛 Main Course — Vegetarian</h2><div class="items-grid" id="main-veg"></div></div>
+      <div class="section"><h2>🍛 Main Course — Non-Vegetarian</h2><div class="items-grid" id="main-nv"></div></div>
+      <div class="section"><h2>🫓 Breads & Roti</h2><div class="items-grid" id="breads"></div></div>
+      <div class="section"><h2>🍚 Rice & Biryani</h2><div class="items-grid" id="rice"></div></div>
+      <div class="section"><h2>🥤 Beverages</h2><div class="items-grid" id="beverages"></div></div>
+      <div class="section"><h2>🍨 Desserts & Sweets</h2><div class="items-grid" id="desserts"></div></div>
+    </section>
+
+    <!-- Cart -->
+    <aside class="cart" id="cartPanel">
+      <h3>Your Order</h3>
+      <div>Table: <span id="cartTable">Not selected</span></div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="total-row"><div>Total</div><div id="totalAmount">₹0</div></div>
+      <button id="placeOrder" class="place-btn">Place Order via WhatsApp</button>
+    </aside>
+  </main>
+</div>
+
+<button class="float-cart" id="openCartBtn">🛒 <span class="count" id="floatCount">0</span></button>
+
+<script>
+const WA_PHONE="6263096492";
+const MENU={
+  starters_veg:[{name:"Veg Spring Roll (4 pcs)",price:150},{name:"Paneer Tikka",price:220},{name:"Hara Bhara Kebab (4 pcs)",price:180},{name:"Veg Manchurian Dry",price:160},{name:"Corn Cheese Balls (6 pcs)",price:170},{name:"Samosa (2 pcs)",price:80},{name:"Aloo Tikki (2 pcs)",price:120}],
+  starters_nv:[{name:"Chicken Tikka",price:260},{name:"Tandoori Chicken (Half)",price:300},{name:"Fish Fingers (6 pcs)",price:280},{name:"Mutton Seekh Kebab (2 pcs)",price:320},{name:"Prawn Tempura (6 pcs)",price:350},{name:"Chicken 65",price:240}],
+  soups_salads:[{name:"Tomato Soup",price:120},{name:"Hot & Sour Soup (Veg)",price:140},{name:"Chicken Sweet Corn Soup",price:160},{name:"Mixed Green Salad",price:180},{name:"Kachumber Salad",price:120}],
+  main_veg:[{name:"Paneer Butter Masala",price:260},{name:"Kadai Paneer",price:250},{name:"Shahi Paneer",price:280},{name:"Matar Paneer",price:220},{name:"Mix Vegetable Curry",price:200},{name:"Dal Tadka",price:180},{name:"Dal Makhani",price:220},{name:"Chana Masala",price:200},{name:"Baingan Bharta",price:210},{name:"Aloo Gobi",price:190},{name:"Navratan Korma",price:240}],
+  main_nv:[{name:"Butter Chicken",price:320},{name:"Chicken Curry",price:300},{name:"Chicken Korma",price:320},{name:"Chicken Do Pyaza",price:310},{name:"Mutton Rogan Josh",price:380},{name:"Mutton Curry",price:360},{name:"Fish Curry (local fish)",price:340},{name:"Prawn Curry",price:380},{name:"Egg Curry",price:180}],
+  breads:[{name:"Butter Naan",price:60},{name:"Garlic Naan",price:75},{name:"Plain Naan",price:50},{name:"Tandoori Roti",price:40},{name:"Laccha Paratha",price:80},{name:"Stuffed Paratha (Aloo / Paneer)",price:100},{name:"Roomali Roti",price:90}],
+  rice:[{name:"Steamed Basmati Rice",price:140},{name:"Jeera Rice",price:160},{name:"Veg Pulao",price:200},{name:"Peas Pulao",price:210},{name:"Veg Biryani",price:260},{name:"Chicken Biryani",price:320},{name:"Mutton Biryani",price:380},{name:"Egg Fried Rice",price:200},{name:"Schezwan Fried Rice",price:220}],
+  beverages:[{name:"Fresh Lime Soda (Sweet / Salt)",price:90},{name:"Cold Coffee",price:140},{name:"Masala Chaas / Buttermilk",price:80},{name:"Fresh Juice (Orange / Watermelon / Apple)",price:150},{name:"Soft Drinks",price:60},{name:"Mineral Water (500 ml)",price:40},{name:"Hot Tea / Masala Tea",price:60},{name:"Filter Coffee",price:80}],
+  desserts:[{name:"Gulab Jamun (2 pcs)",price:100},{name:"Rasmalai (2 pcs)",price:120},{name:"Gajar ka Halwa",price:140},{name:"Ice Cream (Single Scoop)",price:90},{name:"Brownie with Ice Cream",price:180},{name:"Fruit Salad with Cream / Ice Cream",price:160},{name:"Kheer / Rice Pudding",price:120},{name:"Kulfi",price:130}]
+};
+
+let cart={},table="";
+
+function q(id){return document.getElementById(id)}
+
+function addToCart(name,price){cart[name]?cart[name].qty++:cart[name]={name,price,qty:1};renderCart()}
+function changeQty(name,delta){if(!cart[name])return;cart[name].qty+=delta;if(cart[name].qty<=0)delete cart[name];renderCart()}
+function removeItem(name){delete cart[name];renderCart()}
+function totals(){let t=0,c=0;Object.values(cart).forEach(i=>{t+=i.price*i.qty;c+=i.qty});return{t,c}}
+
+function createCard(it){
+  let el=document.createElement('div');el.className="menu-item";
+  el.innerHTML=`<div><div class="item-name">${it.name}</div><div class="item-price">₹${it.price}</div></div><button class="add-btn">Add</button>`;
+  el.querySelector("button").onclick=()=>{if(!table){alert("Please select table first");return}addToCart(it.name,it.price)};
+  return el;
+}
+function populate(){
+  Object.entries({
+    "starters-veg":MENU.starters_veg,
+    "starters-nv":MENU.starters_nv,
+    "soups-salads":MENU.soups_salads,
+    "main-veg":MENU.main_veg,
+    "main-nv":MENU.main_nv,
+    "breads":MENU.breads,
+    "rice":MENU.rice,
+    "beverages":MENU.beverages,
+    "desserts":MENU.desserts
+  }).forEach(([id,arr])=>{
+    arr.forEach(it=>q(id).appendChild(createCard(it)))
+  })
+}
+
+function renderCart(){
+  let items=q("cartItems");items.innerHTML="";
+  let keys=Object.keys(cart);if(keys.length==0){items.innerHTML="<div>Cart is empty</div>"}
+  else{
+    keys.forEach(name=>{
+      let it=cart[name];
+      let row=document.createElement("div");row.className="cart-row";
+      row.innerHTML=`<div class="left"><div class="name">${it.name}</div><div class="meta">₹${it.price} each</div></div>
+        <div class="controls">
+          <button class="btn-qty" onclick="changeQty('${it.name}',-1)">−</button>
+          <div class="qty-display">${it.qty}</div>
+          <button class="btn-qty" onclick="changeQty('${it.name}',1)">+</button>
+          <div style="min-width:70px;text-align:right;font-weight:700">₹${it.price*it.qty}</div>
+          <button class="remove-btn" onclick="removeItem('${it.name}')">❌</button>
+        </div>`;
+      items.appendChild(row);
+    })
+  }
+  let {t,c}=totals();q("totalAmount").innerText="₹"+t;q("cartTable").innerText=table||"Not selected";q("floatCount").innerText=c
+}
+
+q("tableSelect").onchange=e=>{table=e.target.value;renderCart()}
+q("openCartBtn").onclick=()=>q("cartPanel").classList.toggle("open")
+
+q("placeOrder").onclick=()=>{
+  let {t,c}=totals();if(!table){alert("Select table first");return}
+  if(c==0){alert("Cart empty");return}
+  let msg=`📩 *New Order — Chili Spice Restaurant*\n*Table:* ${table}\n\n*Items:*`
+  Object.values(cart).forEach(it=>msg+=`\n• ${it.name} x${it.qty} = ₹${it.price*it.qty}`)
+  msg+=`\n\n*Total:* ₹${t}`
+  window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(msg)}`,"_blank")
+}
+
+populate();renderCart();
+</script>
+</body>
+</html>
